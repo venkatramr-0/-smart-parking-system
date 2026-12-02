@@ -7,20 +7,41 @@ const bookingPanel = document.getElementById("bookingPanel");
 
 let selectedSlotId = null;
 let selectedBooking = null;
+let parkingLots = [];
+
+function formatLocalDate(date) {
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
 
 const dateInput = document.getElementById("bookingDate");
 
-const tomorrow = new Date();
-tomorrow.setDate(tomorrow.getDate() + 1);
+const now = new Date();
+const startHour = now.getHours() + 1;
+if (startHour >= 23) now.setDate(now.getDate() + 1);
 
 const localDate = [
-    tomorrow.getFullYear(),
-    String(tomorrow.getMonth() + 1).padStart(2, "0"),
-    String(tomorrow.getDate()).padStart(2, "0")
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
 ].join("-");
 
-dateInput.min = localDate;
+dateInput.min = formatLocalDate(new Date());
 dateInput.value = localDate;
+document.getElementById("startTime").value = `${String(Math.min(startHour, 22)).padStart(2, "0")}:00`;
+document.getElementById("endTime").value = `${String(Math.min(startHour + 2, 23)).padStart(2, "0")}:00`;
+
+async function loadLots() {
+    const response = await fetch("/api/parking-lots");
+    if (response.status === 401) return window.location.href = "login.html";
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Unable to load parking lots.");
+    parkingLots = data;
+    const select = document.getElementById("lotId");
+    select.replaceChildren(new Option("Choose a parking lot", ""));
+    data.forEach(lot => select.add(new Option(`${lot.name} / ${lot.city} / ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(lot.hourly_rate))}/hr`, lot.lot_id)));
+    const requestedLot = new URLSearchParams(location.search).get("lot");
+    if (requestedLot && data.some(lot => String(lot.lot_id) === requestedLot)) select.value = requestedLot;
+}
 
 
 async function loadAvailability() {
@@ -28,9 +49,10 @@ async function loadAvailability() {
     const date = dateInput.value;
     const start = document.getElementById("startTime").value;
     const end = document.getElementById("endTime").value;
+    const slotType = document.getElementById("slotType").value;
 
-    if (!date || !start || !end || start >= end) {
-        results.textContent = "Please select a valid date and time.";
+    if (!lotId || !date || !start || !end || start >= end || new Date(`${date}T${start}`) <= new Date()) {
+        renderAvailabilityMessage("Please choose a future date, start time, and end time.", "warning");
         return;
     }
 
@@ -38,8 +60,13 @@ async function loadAvailability() {
         start: `${date}T${start}`,
         end: `${date}T${end}`
     });
+    if (slotType) params.set("type", slotType);
 
-    results.textContent = "Checking availability...";
+    results.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "availability-loading";
+    loading.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>Finding spaces for your visit...</span>';
+    results.appendChild(loading);
 
     try {
         const response = await fetch(
@@ -58,13 +85,20 @@ async function loadAvailability() {
         }
 
         results.replaceChildren();
+        const availableCount = slots.filter(slot => Number(slot.is_available) === 1).length;
+        document.getElementById("availabilitySummary").textContent = `${availableCount} of ${slots.length} spaces available`;
+
+        if (!slots.length) {
+            renderAvailabilityMessage("No spaces match this vehicle type at this lot. Try another type or lot.", "empty");
+            return;
+        }
 
         slots.forEach(slot => {
             const column = document.createElement("div");
             column.className = "col-md-4";
 
             const card = document.createElement("div");
-            card.className = "card shadow-sm p-3";
+            card.className = `slot-card card shadow-sm p-3 ${Number(slot.is_available) === 1 ? "slot-open" : "slot-busy"}`;
 
             const title = document.createElement("h5");
             title.textContent = slot.slot_number;
@@ -74,7 +108,7 @@ async function loadAvailability() {
 
             const status = document.createElement("h6");
 
-            if (slot.is_available) {
+            if (Number(slot.is_available) === 1) {
                 card.classList.add("border-success");
                 status.className = "text-success";
                 status.textContent = "Available";
@@ -86,11 +120,21 @@ async function loadAvailability() {
 
                 button.addEventListener("click", () => {
                     selectedSlotId = slot.slot_id;
+                    document.querySelectorAll(".booking-steps .step").forEach((step, index) => step.classList.toggle("active", index <= 1));
+                    document.querySelectorAll(".slot-card").forEach(item => item.classList.remove("slot-selected"));
+                    card.classList.add("slot-selected");
+                    bookingForm.classList.remove("d-none");
 
                     selectedBooking = {
                         start_time: `${date}T${start}`,
                         end_time: `${date}T${end}`
                     };
+
+                    const lot = parkingLots.find(item => String(item.lot_id) === String(lotId));
+                    const duration = (new Date(`${date}T${end}`) - new Date(`${date}T${start}`)) / 3600000;
+                    const hours = Math.ceil(duration);
+                    const money = value => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value);
+                    document.getElementById("priceEstimate").textContent = `Estimated total: ${money(hours * Number(lot.hourly_rate))} for ${hours} billable hour${hours === 1 ? "" : "s"} at ${money(Number(lot.hourly_rate))}/hour`;
 
                     document.getElementById("selectedSlotInfo").textContent =
                         `Selected: ${slot.slot_number} | ${date} | ${start} to ${end}`;
@@ -116,13 +160,26 @@ async function loadAvailability() {
             results.appendChild(column);
         });
 
-        if (slots.length === 0) {
-            results.textContent = "No parking slots available.";
-        }
-
     } catch (error) {
-        results.textContent = error.message;
+        renderAvailabilityMessage(error.message || "Could not load spaces. Please try again.", "warning");
     }
+}
+
+function renderAvailabilityMessage(message, type = "empty") {
+    results.replaceChildren();
+    const state = document.createElement("div");
+    state.className = `availability-state ${type}`;
+    state.textContent = message;
+    results.appendChild(state);
+}
+
+function clearStaleAvailability() {
+    selectedSlotId = null;
+    selectedBooking = null;
+    bookingPanel.classList.add("d-none");
+    document.getElementById("availabilitySummary").textContent = "";
+    document.querySelectorAll(".booking-steps .step").forEach((step, index) => step.classList.toggle("active", index === 0));
+    renderAvailabilityMessage("Update your visit details and check availability again.");
 }
 
 
@@ -132,8 +189,26 @@ availabilityForm.addEventListener("submit", async (e) => {
     selectedSlotId = null;
     selectedBooking = null;
     bookingPanel.classList.add("d-none");
+    document.getElementById("availabilitySummary").textContent = "";
 
-    await loadAvailability();
+    const button = availabilityForm.querySelector("button[type=submit]");
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Checking...';
+    try { await loadAvailability(); }
+    finally {
+        button.disabled = false;
+        button.textContent = "Check availability";
+    }
+});
+
+availabilityForm.querySelectorAll("select,input").forEach(input => input.addEventListener("change", clearStaleAvailability));
+
+loadLots().catch(error => { results.textContent = error.message; });
+
+document.getElementById("logoutBtn").addEventListener("click", async event => {
+    event.currentTarget.disabled = true;
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "login.html";
 });
 
 
@@ -175,8 +250,19 @@ bookingForm.addEventListener("submit", async (e) => {
         }
 
         message.className = "alert alert-success mt-3";
-        message.textContent =
-            `${data.message} Booking ID: ${data.booking_id}. Total: ₹${data.total_amount}`;
+        message.replaceChildren();
+        const receipt = document.createElement("p");
+        receipt.className = "mb-2 fw-semibold";
+        receipt.textContent = `${data.message} Booking #${data.booking_id} · ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(Number(data.total_amount))}`;
+        const bookingsLink = document.createElement("a");
+        bookingsLink.className = "btn btn-sm btn-success";
+        bookingsLink.href = "my-bookings.html";
+        bookingsLink.textContent = "View my bookings";
+        message.append(receipt, bookingsLink);
+        bookingForm.classList.add("d-none");
+        document.querySelectorAll(".booking-steps .step").forEach(step => step.classList.add("active"));
+        selectedSlotId = null;
+        selectedBooking = null;
 
         await loadAvailability();
 

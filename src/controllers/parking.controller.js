@@ -78,7 +78,7 @@ exports.getAvailability = async (req, res, next) => {
         const startTime = convertTime(start);
         const endTime = convertTime(end);
 
-        if (!startTime || !endTime || startTime >= endTime) {
+        if (!startTime || !endTime || startTime >= endTime || new Date(start) <= new Date()) {
             return res.status(400).json({
                 message: "Invalid booking date or time."
             });
@@ -93,6 +93,11 @@ exports.getAvailability = async (req, res, next) => {
             return res.status(404).json({
                 message: "Parking lot not found."
             });
+        }
+
+        const slotType = req.query.type;
+        if (slotType && !["car", "bike", "ev"].includes(slotType)) {
+            return res.status(400).json({ message: "Select a valid vehicle type." });
         }
 
         const [slots] = await db.execute(
@@ -112,8 +117,9 @@ exports.getAvailability = async (req, res, next) => {
              FROM parking_slots s
              WHERE s.lot_id = ?
              AND s.is_active = TRUE
+             AND (? IS NULL OR s.slot_type = ?)
              ORDER BY s.slot_number`,
-            [endTime, startTime, lotId]
+            [endTime, startTime, lotId, slotType || null, slotType || null]
         );
 
         res.json(slots);

@@ -12,6 +12,7 @@ const bookingRoutes = require("./src/routes/booking.routes");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const adminRoutes = require("./src/routes/admin.routes");
 // Check session secret
 if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is missing from .env");
@@ -32,19 +33,31 @@ app.use(session({
         sameSite: "lax",
         secure: false,
         maxAge: 2 * 60 * 60 * 1000
-    }
+    },
+    rolling: true
 }));
 
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/parking-lots", parkingRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/admin", adminRoutes);
 
 // JSON response for unknown API endpoints
 app.use("/api", (req, res) => {
     res.status(404).json({
         message: "API endpoint not found."
     });
+});
+
+app.get("/health", async (req, res) => {
+    try {
+        const db = require("./src/config/db");
+        await db.query("SELECT 1");
+        res.json({ status: "ok", database: "connected" });
+    } catch (error) {
+        res.status(503).json({ status: "error", database: "unavailable" });
+    }
 });
 
 // Frontend static files

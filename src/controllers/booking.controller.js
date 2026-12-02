@@ -190,6 +190,7 @@ exports.getMyBookings = async (req, res, next) => {
                 b.total_amount,
                 b.status,
                 s.slot_number,
+                s.slot_type,
                 p.name AS parking_lot
              FROM bookings b
              JOIN parking_slots s ON b.slot_id = s.slot_id

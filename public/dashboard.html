@@ -17,7 +17,7 @@
 <body class="bg-light">
 
     <!-- Navigation Bar -->
-    <nav class="navbar navbar-dark bg-dark px-4">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 py-3">
 
         <a class="navbar-brand fw-bold" href="dashboard.html">
             Smart Parking
@@ -49,41 +49,40 @@
     <!-- Dashboard Content -->
     <div class="container py-5">
 
-        <div class="mb-4">
+        <section class="welcome-hero mb-5">
+            <div class="hero-copy">
+                <span class="eyebrow">PARKING, MADE SIMPLE</span>
+                <h1 id="userName">Welcome!</h1>
+                <p>Find a space that fits your plans. Compare nearby lots and reserve in a few taps.</p>
+                <a href="booking.html" class="btn btn-light hero-cta">Find a parking space <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true"><div class="sun-orbit"></div><div class="pin"><span>P</span></div><div class="road-line"></div></div>
+        </section>
 
-            <h2 id="userName">
-                Welcome!
-            </h2>
-
-            <p class="text-muted">
-                Find and reserve your parking space.
-            </p>
-
-        </div>
-
-
-        <hr>
-
-
-        <!-- Parking Locations -->
-        <h3 class="mb-4">
-            Available Parking Locations
-        </h3>
+        <section aria-labelledby="lotsHeading">
+            <div class="section-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div><span class="eyebrow">YOUR CITY, YOUR SPACE</span><h2 id="lotsHeading">Explore parking lots</h2><p class="text-muted mb-0">Transparent hourly prices and live availability.</p></div>
+                <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="lotSearch" class="form-control" type="search" placeholder="Search by lot or city" aria-label="Search parking lots"></div>
+            </div>
 
 
         <div id="parkingLots" class="row g-4">
 
-            <p class="text-muted">
-                Loading parking locations...
-            </p>
+            <div class="col-12"><div class="loading-state"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Finding parking locations...</div></div>
 
         </div>
+        </section>
 
     </div>
 
 
     <!-- JavaScript -->
     <script src="js/dashboard.js"></script>
+    <style>
+    :root{--forest:#143f34;--green:#16805e;--mint:#e4f4eb;--ink:#183a32;--muted:#72867f}html{scroll-behavior:smooth}body{background:#f5f8f5!important;font-family:Inter,system-ui,sans-serif;color:var(--ink)}.navbar{background:var(--forest)!important;box-shadow:0 6px 24px #123b3218}.navbar-brand{letter-spacing:-.03em}.container{max-width:1180px}.welcome-hero{min-height:270px;position:relative;overflow:hidden;border-radius:28px;padding:42px 48px;background:linear-gradient(112deg,#164537 0%,#1d7556 72%,#78b989 100%);color:white;display:flex;align-items:center;box-shadow:0 22px 48px #174b3825}.hero-copy{position:relative;z-index:1;max-width:550px}.hero-copy .eyebrow{color:#bde8cf}.hero-copy h1{font-size:clamp(2rem,4vw,3rem);font-weight:760;letter-spacing:-.055em;margin:.45rem 0}.hero-copy p{max-width:460px;color:#e2f1e8}.hero-cta{border-radius:12px;font-weight:650;color:#164537;margin-top:.5rem;padding:.75rem 1rem}.hero-art{position:absolute;right:7%;top:0;width:320px;height:100%;opacity:.9}.sun-orbit{position:absolute;width:200px;height:200px;right:20px;top:32px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 26px #ffffff10,0 0 0 54px #ffffff08}.pin{position:absolute;right:112px;top:78px;width:74px;height:74px;border-radius:25px 25px 25px 6px;transform:rotate(-45deg);background:#f4c86a;color:#173e32;display:grid;place-items:center;font-size:27px;font-weight:850;box-shadow:0 15px 35px #103a2d35}.pin::first-letter{transform:rotate(45deg)}.road-line{position:absolute;right:-18px;bottom:12px;width:250px;height:80px;border:2px dashed #ffffff80;border-color:#ffffff80 transparent transparent;border-radius:50%;transform:rotate(-18deg)}.eyebrow{letter-spacing:.15em;font-size:.68rem;font-weight:750;color:#69847a}.section-heading h2{font-size:1.75rem;font-weight:740;letter-spacing:-.04em;margin:.35rem 0}.search-wrap{display:flex;align-items:center;gap:.6rem;background:white;border:1px solid #e1e9e4;border-radius:13px;padding:0 .8rem;color:#70857c;min-width:min(100%,300px)}.search-wrap .form-control{border:0;box-shadow:none;padding:.75rem 0}.card{border:1px solid #e5eeea;border-radius:20px;overflow:hidden;transition:transform .22s,box-shadow .22s}.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px #173f301c!important}.card-body{padding:1.5rem}.card-body h5{font-size:1.14rem;font-weight:700}.btn{border-radius:11px;transition:transform .18s,background .18s}.btn:hover{transform:translateY(-1px)}.btn-primary{background:var(--green);border-color:var(--green)}.btn-primary:hover{background:#0d684b;border-color:#0d684b}#userName{font-weight:760;letter-spacing:-.04em}.price-tag{font-size:1.2rem;font-weight:750;color:var(--green)}.location-line{color:var(--muted);font-size:.9rem}.lot-description{color:#71827c;min-height:2.5rem}.empty-state{grid-column:1/-1;background:#fff;border:1px dashed #cbd9d1;border-radius:18px;padding:36px;text-align:center;color:#72867f}.form-control:focus,.form-select:focus{border-color:#4a9d7c;box-shadow:0 0 0 .2rem #16805e20}.btn:focus-visible,a:focus-visible{outline:3px solid #f1bd55;outline-offset:3px}@media(max-width:700px){.welcome-hero{padding:30px 25px;min-height:300px}.hero-art{right:-160px;opacity:.45}.hero-copy{max-width:100%}.container.py-5{padding-top:1.5rem!important}.section-heading{align-items:stretch!important}.search-wrap{width:100%}}
+    .pin span{transform:rotate(45deg)}.lot-icon{height:42px;width:42px;border-radius:14px;display:grid;place-items:center;background:#e5f4eb;color:#16805e;font-weight:800}.empty-state{grid-column:1/-1;background:#fff;border:1px dashed #cbd9d1;border-radius:18px;padding:36px;text-align:center;color:#72867f}.price-tag{font-size:1.2rem;font-weight:750;color:#16805e}.price-tag small{font-size:.76rem;color:#72867f;font-weight:500}.location-line{color:#72867f;font-size:.88rem}.lot-description{color:#71827c;min-height:2.5rem}.btn:focus-visible,a:focus-visible{outline:3px solid #f1bd55;outline-offset:3px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+    .loading-state{padding:30px;border-radius:16px;text-align:center;color:#72867f;background:#fff;border:1px dashed #cbd9d1}.form-control:focus,.form-select:focus{border-color:#4a9d7c;box-shadow:0 0 0 .2rem #16805e20}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+    </style>
 
 </body>
 

@@ -7,15 +7,19 @@ exports.register = async (req, res, next) => {
     try {
         const { full_name, email, password, phone } = req.body;
 
-        if (!full_name || !email || !password) {
+        if (typeof full_name !== "string" || typeof email !== "string" || typeof password !== "string" || !full_name.trim() || !email.trim() || !password) {
             return res.status(400).json({
                 message: "Name, email and password are required."
             });
         }
 
-        if (password.length < 8 || password.length > 72) {
+        if (full_name.trim().length > 100 || email.trim().length > 150 || (phone && (typeof phone !== "string" || phone.trim().length > 20))) {
+            return res.status(400).json({ message: "Name or phone number is too long." });
+        }
+
+        if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
             return res.status(400).json({
-                message: "Password must contain 8 to 72 characters."
+                message: "Password must be at least 8 characters and no more than 72 UTF-8 bytes."
             });
         }
 
