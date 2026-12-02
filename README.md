@@ -1,84 +1,246 @@
-# DAA Assignment 2 - Handwritten Style
+# Smart Parking Management System
 
-> Note: your file is a **DAA** (Design & Analysis of Algorithms) assignment, not DBMS.
-> So the answers are for DAA: sorting, string matching, BFS/DFS, topological sort.
+A web-based parking management application built with **Node.js, Express.js, and MySQL**. The project provides driver registration and login, parking-lot and slot availability, booking management, and an administrator dashboard.
 
----
+## Features
 
-## 1. What is this?
+### Driver features
+- Register an account and log in.
+- View available parking lots.
+- Check parking-slot availability for a selected date and time.
+- Filter available slots by vehicle type: car, bike, or EV.
+- Book a parking slot and view the booking amount.
+- View personal bookings and cancel eligible future bookings.
 
-A small program that writes your assignment on **ruled A4 pages** so it looks handwritten.
-Print it, take a black & white xerox, done.
+### Administrator features
+- View dashboard statistics, including users, parking lots, slots, bookings, active bookings, and gross revenue.
+- Add, view, activate, or deactivate parking lots.
+- Add and update parking slots.
+- View users and activate or deactivate user accounts.
+- View all bookings.
 
----
+### Application features
+- Password hashing with `bcryptjs`.
+- Session-based authentication using `express-session`.
+- Role-based access control for protected administrator and driver routes.
+- MySQL connection pooling using `mysql2`.
+- A health endpoint to check whether the application can connect to the database.
 
-## 2. Folder structure
+## Technology Stack
 
+| Layer | Technology |
+|---|---|
+| Backend | Node.js, Express.js |
+| Database | MySQL |
+| Database driver | mysql2 |
+| Authentication | express-session, bcryptjs |
+| Configuration | dotenv |
+| Frontend | HTML, JavaScript |
+
+## Project Structure
+
+```text
+smart-parking-system/
+├── database/
+│   ├── schema.sql
+│   └── sample-data.sql
+├── public/
+│   ├── admin-dashboard.html
+│   ├── booking.html
+│   ├── dashboard.html
+│   ├── login.html
+│   ├── my-bookings.html
+│   ├── register.html
+│   └── js/
+│       ├── admin.js
+│       ├── auth.js
+│       ├── availability.js
+│       ├── dashboard.js
+│       └── my-bookings.js
+├── src/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── admin.controller.js
+│   │   ├── auth.controller.js
+│   │   ├── booking.controller.js
+│   │   └── parking.controller.js
+│   ├── middleware/
+│   │   └── auth.middleware.js
+│   └── routes/
+│       ├── admin.routes.js
+│       ├── auth.routes.js
+│       ├── booking.routes.js
+│       └── parking.routes.js
+├── .env                 # Create this locally; do not commit it
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── server.js
+└── test-db.js
 ```
-DAA_Assignment_2/
-│
-├── README.md                      <- this file
-│
-├── output/                        <- THE FINAL FILES (open these)
-│   ├── DAA_Assignment2_ruled_pages.pdf   <- print this one (has notebook lines)
-│   ├── DAA_Assignment2_plain_pages.pdf   <- same, but plain white paper
-│   ├── pages_png_ruled/                  <- each page as a picture (page_1.png ...)
-│   └── pages_png_plain/                  <- same, plain paper
-│
-├── src/                           <- the program (only touch if you want to change something)
-│   ├── generate.py                <- RUN THIS to make the PDFs
-│   ├── content.py                 <- what is written on each page (Q1 to Q7)
-│   ├── algos.py                   <- solves every question with code (so answers are correct)
-│   ├── diagrams.py                <- draws graphs, trees, boxes, arrows
-│   ├── handwriting.py             <- makes letters look hand-written
-│   └── verify_answers.py          <- prints all answers to double check
-│
-└── fonts/                         <- font files used for the handwriting
-    ├── ComicRelief-Regular.ttf
-    └── ComicRelief-Bold.ttf
-```
 
----
+## Prerequisites
 
-## 3. How to use (3 easy steps)
+Install the following before running the project:
 
-1. Open `output/DAA_Assignment2_ruled_pages.pdf`
-2. Print on **A4**, scale **100%** (do not "fit to page")
-3. Take a **black & white xerox** and fill your **USN** and **Div** by pen on the blank lines
+- [Node.js](https://nodejs.org/) and npm
+- [MySQL Server](https://dev.mysql.com/downloads/mysql/)
+- A MySQL client such as MySQL Workbench or the MySQL command-line client
+- Git (optional, for cloning the repository)
 
-> Tip: use the **plain** PDF only if you are printing on your own ruled sheets.
+## Installation and Setup
 
----
+### 1. Get the project
 
-## 4. What is inside (questions and answers)
-
-| Q.No | Topic | Final Answer |
-|------|-------|--------------|
-| 1 | Selection & Bubble Sort on 20,45,78,15,14,99 | 14 15 20 45 78 99 (Selection: 3 swaps, Bubble: 7 swaps) |
-| 2 | Merge Sort on R,O,H,I,T,I,S,G,O,O,D (with divide/merge diagram) | D G H I I O O O R S T |
-| 3 | Quick Sort on 36,51,16,26,81,21,91,46 (pivot = first element) | 16 21 26 36 46 51 81 91 |
-| 4 | Topological sort for courses + why cycles fail | Cycle = no vertex with in-degree 0 -> no valid order |
-| 5 | Brute-force search "DATA" in "BIGDATAANALYSISDATA" | Found at index 3 and 15, total comparisons = **22** |
-| 6 | BFS & DFS from vertex a (2 graphs) | Graph 1: BFS `a b e c f d g h`, DFS `a b c d h g f e`<br>Graph 2: BFS `a b e c f d g`, DFS `a b c d g f e` |
-| 7 | Kahn's algorithm on the DAG | A B D C E F G |
-
----
-
-## 5. How to re-make the PDF (only if you change something)
+Clone the repository:
 
 ```bash
-cd src
-python3 verify_answers.py    # check the answers
-python3 generate.py          # creates new PDFs in ../output/
+git clone https://github.com/venkatramr-0/-smart-parking-system.git
+cd -smart-parking-system
 ```
 
-Needs: `python3`, and these packages: `numpy`, `opencv-python`, `pillow`, `img2pdf`.
+Alternatively, open the downloaded project folder in VS Code.
 
----
+### 2. Install dependencies
 
-## 6. Things to remember
+Run this command from the project root (the folder containing `package.json`):
 
-- Graph traversal uses **alphabetical order** for neighbours. If your teacher uses a different rule, the order can change.
-- Quick Sort uses the **first element as pivot**.
-- Please **read the answers once** - your teacher may ask you in class.
-- The handwriting is computer-made, so check every page after printing (diagrams, tables, nothing cut off).
+```bash
+npm install
+```
+
+### 3. Create the MySQL database
+
+Run the database schema script using MySQL Workbench or the MySQL command line:
+
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+The script creates the `smart_parking_db` database and its tables:
+
+- `users`
+- `parking_lots`
+- `parking_slots`
+- `bookings`
+
+Optional: add the demonstration parking lot and sample parking slots:
+
+```bash
+mysql -u root -p smart_parking_db < database/sample-data.sql
+```
+
+### 4. Configure environment variables
+
+Create a file named **`.env`** in the project root, alongside `server.js` and `package.json`.
+
+Add your own local MySQL connection details and a private session secret:
+
+```env
+PORT=3000
+SESSION_SECRET=replace_this_with_a_long_random_secret
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=smart_parking_db
+DB_PORT=3306
+```
+
+Change the values to match your local MySQL setup. The application requires `SESSION_SECRET`, `DB_HOST`, `DB_USER`, and `DB_NAME`. `PORT` and `DB_PORT` are optional; the defaults are `3000` and `3306` respectively.
+
+**Important:** Never upload `.env` to GitHub. It contains private configuration and credentials. The project's `.gitignore` excludes `.env` and `node_modules/`.
+
+### 5. Start the application
+
+```bash
+npm start
+```
+
+Or run:
+
+```bash
+node server.js
+```
+
+When the server starts, open this address in your browser:
+
+```text
+http://localhost:3000
+```
+
+The root page redirects to the login page. To check the server and database connection, open:
+
+```text
+http://localhost:3000/health
+```
+
+A successful health response is similar to:
+
+```json
+{
+  "status": "ok",
+  "database": "connected"
+}
+```
+
+## Creating an Administrator Account
+
+New registrations receive the `driver` role by default. To use the administrator dashboard:
+
+1. Start the application and register an account through the registration page.
+2. Open MySQL Workbench or the MySQL command line and select `smart_parking_db`.
+3. Promote that account by running the following query, replacing the email with the address used during registration:
+
+```sql
+UPDATE users
+SET role = 'admin'
+WHERE email = 'admin@example.com';
+```
+
+4. Log out and log in again so the new role is loaded into the session.
+5. Open the administrator dashboard at:
+
+```text
+http://localhost:3000/admin-dashboard.html
+```
+
+Only grant the administrator role to trusted accounts.
+
+## Main API Routes
+
+All request bodies that contain data should be sent as JSON or URL-encoded form data, as appropriate. Routes marked as protected require a logged-in session. Administrator routes also require the `admin` role.
+
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a user | Public |
+| POST | `/api/auth/login` | Log in | Public |
+| POST | `/api/auth/logout` | Log out | Authenticated |
+| GET | `/api/auth/me` | Get the logged-in user's details | Authenticated |
+| GET | `/api/parking-lots` | List active parking lots | Authenticated |
+| GET | `/api/parking-lots/:lotId/availability` | Check slot availability; accepts `start`, `end`, and optional `type` query parameters | Authenticated |
+| POST | `/api/bookings` | Create a booking | Driver |
+| GET | `/api/bookings/my` | List the logged-in driver's bookings | Driver |
+| PATCH | `/api/bookings/:bookingId/cancel` | Cancel an eligible future booking | Driver |
+| GET | `/api/admin/stats` | Get dashboard statistics | Admin |
+| GET | `/api/admin/parking-lots` | List all parking lots | Admin |
+| POST | `/api/admin/parking-lots` | Add a parking lot | Admin |
+| PATCH | `/api/admin/parking-lots/:lotId/status` | Activate or deactivate a parking lot | Admin |
+| GET | `/api/admin/parking-lots/:lotId/slots` | List slots for a parking lot | Admin |
+| POST | `/api/admin/parking-lots/:lotId/slots` | Add a parking slot | Admin |
+| PATCH | `/api/admin/slots/:slotId` | Update a parking slot | Admin |
+| GET | `/api/admin/users` | List users | Admin |
+| PATCH | `/api/admin/users/:userId/status` | Activate or deactivate a user | Admin |
+| GET | `/api/admin/bookings` | List all bookings | Admin |
+| GET | `/health` | Check application/database health | Public |
+
+## Notes
+
+- Booking availability is checked against existing confirmed bookings for the selected time range.
+- Booking charges are calculated by started hours using the parking lot's hourly rate.
+- The application uses server-side sessions. The current local development configuration sets the session cookie's `secure` option to `false`; review the session and cookie settings before deploying over HTTPS in production.
+- The project is intended to be run locally with a configured MySQL database. A production deployment will need appropriate hosting, HTTPS, secure secrets, and production session-store configuration.
+
+## License
+
+No license has been specified for this repository yet. Add a license file if you intend to define permissions for reuse or distribution.
